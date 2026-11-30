@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 env:
   PYTHONUNBUFFERED: "1"
@@ -99,6 +98,9 @@ jobs:
 
   images:
     needs: [lint, api-tests, web]
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -144,7 +146,7 @@ jobs:
           DEPLOY_TOKEN: ${{ secrets.FLEETLINE_DEPLOY_TOKEN }}
         run: |
           if [ -z "$DEPLOY_TOKEN" ]; then
-            echo "::error::FLEETLINE_DEPLOY_TOKEN is not set"
-            exit 1
+            echo "::warning::FLEETLINE_DEPLOY_TOKEN is not set; skipping deploy (expected on forks)"
+            exit 0
           fi
           echo "Rolling out api:${GITHUB_SHA} and web:${GITHUB_SHA}"
