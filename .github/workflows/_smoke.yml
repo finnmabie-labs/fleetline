@@ -1,0 +1,45 @@
+name: Smoke test (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.12"
+      runner:
+        type: string
+        default: ubuntu-latest
+
+jobs:
+  smoke:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-api
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Start the API
+        working-directory: api
+        run: |
+          nohup uvicorn fleetline.app:app --port 8000 > ../uvicorn.log 2>&1 &
+          echo "started uvicorn"
+      - name: Smoke test
+        run: ./scripts/smoke.sh http://localhost:8000
+      - name: API log
+        if: always()
+        run: cat uvicorn.log || true

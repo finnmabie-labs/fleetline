@@ -1,0 +1,14 @@
+{
+  "name": "fleetline-web",
+  "version": "0.9.3",
+  "private": true,
+  "type": "module",
+  "description": "Dispatcher dashboard for Fleetline (static build, no runtime dependencies).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  }
+}

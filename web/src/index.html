@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fleetline Dispatch</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; color: #1b1f24; }
+      table { border-collapse: collapse; }
+      td, th { padding: 0.4rem 0.8rem; border-bottom: 1px solid #ddd; text-align: left; }
+    </style>
+  </head>
+  <body>
+    <h1>Fleetline Dispatch</h1>
+    <p>Build <code>__BUILD_ID__</code></p>
+    <table id="shipments">
+      <thead><tr><th>ID</th><th>Destination</th><th>Status</th><th>ETA</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <script type="module">__APP_JS__</script>
+  </body>
+</html>

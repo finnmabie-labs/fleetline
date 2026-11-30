@@ -1,0 +1,14 @@
+name: E2E
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    uses: ./.github/workflows/_smoke.yml
+    with:
+      python-version: "3.12"

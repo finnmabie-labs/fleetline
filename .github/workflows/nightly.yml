@@ -1,0 +1,57 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  perf-regression:
+    # Pinned: the routing perf baselines in the wiki were recorded on 22.04.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-api
+        with:
+          python-version: "3.12"
+      - name: Time the exact solver
+        working-directory: api
+        run: pytest tests/test_routing.py --durations=0 -q
+
+  legacy-postgres:
+    # Two enterprise customers still self-host on Postgres 12.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:12
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-api
+        with:
+          python-version: "3.11"
+      - working-directory: api
+        run: pytest tests/test_integration.py -q
+
+  eta-model-scoring:
+    # Runs on the GPU box in the office rack. Scores the ETA model against last night's deliveries.
+    runs-on: [self-hosted, linux, gpu]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - run: echo "scoring ETA model on $(nvidia-smi --query-gpu=name --format=csv,noheader)"

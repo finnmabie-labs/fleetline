@@ -1,0 +1,44 @@
+name: Release CLI
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+          - os: macos-latest
+            target: macos-arm64
+          - os: windows-latest
+            target: windows-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build zipapp
+        shell: bash
+        run: |
+          mkdir -p dist
+          python -m zipapp cli -m "fleetline_cli.__main__:main" -o "dist/fleetline-${{ matrix.target }}.pyz"
+      - name: Smoke test the binary
+        shell: bash
+        run: python "dist/fleetline-${{ matrix.target }}.pyz" --version
+      - uses: actions/upload-artifact@v6
+        with:
+          name: fleetline-${{ matrix.target }}
+          path: dist/

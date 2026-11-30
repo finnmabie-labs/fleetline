@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+api/reports/
+web/dist/
+web/node_modules/
+dist/
+uvicorn.log
+.DS_Store
